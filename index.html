@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEO Hiring Analysis — Alex Chen</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #efede8;
+      --text-primary: #1a1a18;
+      --text-secondary: #5c5c58;
+      --text-tertiary: #9a9a94;
+      --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg-secondary: #252523;
+        --bg-tertiary: #2e2e2b;
+        --text-primary: #f0ede8;
+        --text-secondary: #a8a8a0;
+        --text-tertiary: #6a6a64;
+        --border: rgba(255,255,255,0.1);
+        --border-md: rgba(255,255,255,0.2);
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      padding: 2rem;
+    }
+
+    .header { margin-bottom: 1.5rem; }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+    .candidate-name { font-size: 20px; font-weight: 500; color: var(--text-primary); margin-bottom: 3px; }
+    .candidate-meta { font-size: 13px; color: var(--text-secondary); }
+
+    .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: var(--radius-md); }
+    .b-amber { background: #FAEEDA; color: #633806; }
+    .b-green { background: #EAF3DE; color: #27500A; }
+    .b-red { background: #FCEBEB; color: #791F1F; }
+
+    .progress-section { margin-bottom: 1.5rem; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .progress-label { font-size: 12px; color: var(--text-tertiary); }
+    .progress-pct { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+    .progress-track { background: var(--bg-secondary); border-radius: 99px; height: 6px; overflow: hidden; margin-bottom: 8px; }
+    .progress-fill { height: 6px; border-radius: 99px; background: #EF9F27; transition: width 0.4s ease; }
+    .stages { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stage { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-tertiary); }
+    .sdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .sdot.done { background: #3B6D11; }
+    .sdot.pending { background: #EF9F27; }
+
+    .nav { display: flex; gap: 2px; border-bottom: 0.5px solid var(--border); margin-bottom: 1.5rem; }
+    .tab { font-size: 13px; padding: 7px 16px 11px; cursor: pointer; color: var(--text-tertiary); border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--font); }
+    .tab:hover { color: var(--text-secondary); }
+    .tab.active { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 500; }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .lbl { font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--text-tertiary); margin: 0 0 10px; }
+
+    .verdict { border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 14px; }
+    .v-amber { background: #FAEEDA; border: 0.5px solid #EF9F27; }
+    .v-green { background: #EAF3DE; border: 0.5px solid #97C459; }
+    .verdict-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+    .v-amber .verdict-title { color: #412402; }
+    .v-amber .verdict-body { color: #633806; font-size: 13px; line-height: 1.65; }
+    .v-green .verdict-title { color: #27500A; }
+    .v-green .verdict-body { color: #3B6D11; font-size: 13px; line-height: 1.65; }
+
+    .action-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 8px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer; transition: background 0.15s; }
+    .action-card:hover { background: var(--bg-secondary); }
+    .action-card.done { border-color: #97C459; background: #EAF3DE; }
+    .chk { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; border: 0.5px solid var(--border-md); background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+    .chk.checked { background: #3B6D11; border-color: #3B6D11; }
+    .chk i { font-size: 12px; color: white; display: none; }
+    .a-owner { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: #854F0B; margin-bottom: 3px; }
+    .a-title { font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 5px; }
+    .a-title.crossed { color: var(--text-tertiary); text-decoration: line-through; }
+    .a-what { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--text-tertiary); margin-bottom: 2px; }
+    .a-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+    .a-done { font-size: 12px; color: #3B6D11; font-weight: 500; margin-top: 6px; display: none; }
+
+    .divider { border: none; border-top: 0.5px solid var(--border); margin: 1.25rem 0; }
+
+    .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; }
+
+    .row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 8px; }
+    .row i { flex-shrink: 0; margin-top: 2px; font-size: 15px; }
+
+    .tgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .tc { border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
+    .tc-hire { background: #EAF3DE; border: 0.5px solid #97C459; }
+    .tc-pass { background: #FCEBEB; border: 0.5px solid #F09595; }
+    .tc-title { font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+    .tc-hire .tc-title { color: #27500A; }
+    .tc-pass .tc-title { color: #791F1F; }
+    .trow { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.55; margin-bottom: 7px; }
+    .trow i { flex-shrink: 0; margin-top: 1px; font-size: 14px; }
+    .tc-hire .trow { color: #3B6D11; }
+    .tc-pass .trow { color: #A32D2D; }
+    .info-card { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 1rem 1.25rem; font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+    .sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .sc { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: .875rem 1rem; }
+    .sc-label { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 1px; }
+    .sc-source { font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px; }
+    .sc-score-red { font-size: 20px; font-weight: 500; color: #A32D2D; }
+    .sc-score-green { font-size: 20px; font-weight: 500; color: #3B6D11; }
+    .sc-score-amber { font-size: 20px; font-weight: 500; color: #854F0B; }
+    .sc-body { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+    .sc-badges { margin-bottom: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip { font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 0.5px solid var(--border-md); background: var(--bg); color: var(--text-secondary); cursor: pointer; font-family: var(--font); }
+    .chip:hover { background: var(--bg-secondary); }
+    .chip.used { opacity: 0.4; pointer-events: none; }
+
+    .chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; min-height: 40px; }
+    .msg { border-radius: var(--radius-lg); padding: 10px 14px; font-size: 13px; line-height: 1.6; max-width: 92%; }
+    .mu { background: var(--bg-secondary); color: var(--text-primary); align-self: flex-end; border: 0.5px solid var(--border); }
+    .ma { background: var(--bg); color: var(--text-primary); align-self: flex-start; border: 0.5px solid var(--border); max-width: 100%; }
+    .msrc { font-size: 11px; color: var(--text-tertiary); margin-top: 6px; padding-top: 6px; border-top: 0.5px solid var(--border); }
+
+    .irow { display: flex; gap: 8px; }
+    .irow textarea { flex: 1; resize: none; font-family: var(--font); font-size: 13px; padding: 8px 12px; border-radius: var(--radius-md); border: 0.5px solid var(--border-md); background: var(--bg); color: var(--text-primary); min-height: 40px; }
+    .irow textarea:focus { outline: none; border-color: var(--text-tertiary); }
+    .irow button { padding: 8px 16px; font-size: 13px; border-radius: var(--radius-md); border: 0.5px solid var(--border-md); background: var(--bg); color: var(--text-primary); cursor: pointer; font-family: var(--font); white-space: nowrap; }
+    .irow button:hover { background: var(--bg-secondary); }
+
+    .footer { margin-top: 2rem; padding-top: 1rem; border-top: 0.5px solid var(--border); font-size: 11px; color: var(--text-tertiary); text-align: center; line-height: 1.6; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <p class="candidate-name">Alex Chen — Staff backend engineer (L6)</p>
+        <p class="candidate-meta">12 years experience · 5 sessions · panel avg 3.17 · 5 Hire / 1 No Hire</p>
+      </div>
+      <span id="status-badge" class="badge b-amber">Awaiting hiring manager</span>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-label">Process completion</span>
+        <span class="progress-pct" id="pct-label">75%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:75%;"></div></div>
+      <div class="stages">
+        <div class="stage"><div class="sdot done"></div>Resume screened</div>
+        <div class="stage"><div class="sdot done"></div>5 interviews completed</div>
+        <div class="stage"><div class="sdot done"></div>Panel scored &amp; packaged</div>
+        <div class="stage"><div class="sdot pending" id="dot-0"></div>Debrief with R. Marks</div>
+        <div class="stage"><div class="sdot pending" id="dot-1"></div>Flagged scores verified</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="tab active" onclick="switchTab(0)">Recommendation</button>
+    <button class="tab" onclick="switchTab(1)">The trade-offs</button>
+    <button class="tab" onclick="switchTab(2)">Session scores</button>
+    <button class="tab" onclick="switchTab(3)">Ask a question</button>
+  </div>
+
+  <div class="pane active" id="pane-0">
+    <div class="verdict v-amber" id="verdict-box">
+      <p class="verdict-title">Not ready to vote</p>
+      <p class="verdict-body">The vote count looks favorable — but the No Hire came from the most heavily weighted session in this panel. Our bar does not allow that to be averaged away. Two items must come back from the hiring manager before you decide.</p>
+    </div>
+
+    <div class="lbl">What needs to happen before you vote</div>
+
+    <div class="action-card" id="ac-0" onclick="toggleAction(0)">
+      <div class="chk" id="chk-0"><i class="ti ti-check" id="ci-0"></i></div>
+      <div style="flex:1;">
+        <p class="a-owner">Hiring manager — action required</p>
+        <p class="a-title" id="at-0">Debrief with the problem-solving interviewer</p>
+        <p class="a-what">What to bring back</p>
+        <p class="a-desc">A direct answer from R. Marks: when given a hard, open-ended business problem, did this candidate drive to a solution independently — or did they need to be guided there? R. Marks is the only interviewer with no prior relationship to the candidate, making it the most objective read in the panel. No vote until this is answered.</p>
+        <p class="a-done" id="dl-0"><i class="ti ti-circle-check"></i> Marked complete — ready to proceed</p>
+      </div>
+    </div>
+
+    <div class="action-card" id="ac-1" onclick="toggleAction(1)">
+      <div class="chk" id="chk-1"><i class="ti ti-check" id="ci-1"></i></div>
+      <div style="flex:1;">
+        <p class="a-owner">Hiring manager — action required</p>
+        <p class="a-title" id="at-1">Submit evidence for the two scores from prior colleagues</p>
+        <p class="a-what">What to bring back</p>
+        <p class="a-desc">Two of the strongest scores came from people who know this candidate personally — one is the hiring manager. Before the committee votes, written evidence of what was actually demonstrated in those sessions must be on the table. A score from a friend, without evidence, is not usable.</p>
+        <p class="a-done" id="dl-1"><i class="ti ti-circle-check"></i> Marked complete — ready to proceed</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="lbl">What this candidate looks like if those items clear</div>
+    <div class="card">
+      <div class="row"><i class="ti ti-check" style="color:#3B6D11;"></i><span>Proven track record delivering complex, high-stakes projects — across payments, search, and subscription infrastructure serving millions of customers.</span></div>
+      <div class="row"><i class="ti ti-check" style="color:#3B6D11;"></i><span>Leads teams, not just tasks — coordinated engineering, product, and partner teams across multi-quarter initiatives with measurable business outcomes.</span></div>
+      <div class="row"><i class="ti ti-check" style="color:#3B6D11;"></i><span>Genuine mission fit — drawn to the company's approach to financial services for underserved customers, grounded in their own prior work in the space.</span></div>
+      <div class="row"><i class="ti ti-check" style="color:#3B6D11;"></i><span>Uses AI to move faster without cutting corners — keeps human judgment in control on anything involving money, compliance, or customer data.</span></div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-1">
+    <div class="lbl">Business trade-offs — hiring vs. passing</div>
+    <div class="tgrid">
+      <div class="tc tc-hire">
+        <p class="tc-title">If you hire</p>
+        <div class="trow"><i class="ti ti-check"></i><span>12 years building financial products at scale — payments, subscriptions, lending infrastructure. Directly relevant to this role.</span></div>
+        <div class="trow"><i class="ti ti-check"></i><span>Led cross-functional teams through complex, multi-quarter buildouts and delivered measurable results each time.</span></div>
+        <div class="trow"><i class="ti ti-check"></i><span>Strong mission alignment with customers who are financially vulnerable — not a rehearsed answer, grounded in prior experience.</span></div>
+        <div class="trow"><i class="ti ti-check"></i><span>Sound AI judgment — accelerates execution without exposing the business to compliance or accuracy risk.</span></div>
+        <div class="trow"><i class="ti ti-alert-triangle"></i><span>Risk: if the open question on independent problem-solving reflects a real ceiling, they may need support when the hardest decisions land on their desk.</span></div>
+      </div>
+      <div class="tc tc-pass">
+        <p class="tc-title">If you pass</p>
+        <div class="trow"><i class="ti ti-check"></i><span>You avoid the risk of hiring someone who struggles when given a blank page and a hard problem with no one to guide them.</span></div>
+        <div class="trow"><i class="ti ti-alert-triangle"></i><span>Risk: you pass on deep domain experience in exactly the financial products space you operate in. That profile is rare.</span></div>
+        <div class="trow"><i class="ti ti-alert-triangle"></i><span>Risk: the concern may have been situational — one session, one day. Passing without investigating that could be a costly miss.</span></div>
+        <div class="trow"><i class="ti ti-alert-triangle"></i><span>Risk: strong mission alignment and leadership credibility take months to replace. Starting over has a real cost.</span></div>
+      </div>
+    </div>
+    <div class="info-card">
+      <i class="ti ti-info-circle" style="font-size:15px; vertical-align:-2px; margin-right:6px; color:#185FA5;"></i>Neither path is risk-free. The right move is to get the hiring manager's debrief first — that one conversation determines whether the hire-side risk is real or theoretical.
+    </div>
+  </div>
+
+  <div class="pane" id="pane-2">
+    <div class="sgrid">
+      <div class="sc" style="border-left:3px solid #A32D2D; border-radius:0 12px 12px 0;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2px;">
+          <p class="sc-label">Independent problem-solving</p>
+          <span class="sc-score-red">2</span>
+        </div>
+        <p class="sc-source">(Q&amp;A Architecture &amp; Design)</p>
+        <div class="sc-badges"><span class="badge b-red">No hire</span></div>
+        <p class="sc-body">Given a hard, open-ended problem, the candidate needed the interviewer to guide them to the right answer rather than driving there independently. At this level, that is a concern. One strength: asked the right clarifying questions before starting. Interviewer: R. Marks — no prior relationship.</p>
+      </div>
+      <div class="sc">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2px;">
+          <p class="sc-label">Leadership &amp; delivery</p>
+          <span class="sc-score-green">4</span>
+        </div>
+        <p class="sc-source">(Q&amp;A Technical Leadership)</p>
+        <div class="sc-badges"><span class="badge b-green">Strong hire</span> <span class="badge b-amber">Flagged</span></div>
+        <p class="sc-body">Led major platform rebuilds with a 20% speed improvement and doubled reliability coverage. Coordinated across engineering, product, and partner teams over multiple quarters. Gap: coached individuals, not teams. Interviewer T. Shaw — prior relationship, evidence required.</p>
+      </div>
+      <div class="sc">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2px;">
+          <p class="sc-label">Hands-on execution</p>
+          <span class="sc-score-amber">3</span>
+        </div>
+        <p class="sc-source">(Pair Programming)</p>
+        <div class="sc-badges"><span class="badge b-green">Hire</span></div>
+        <p class="sc-body">Delivered a complete, working solution with solid instincts for real-world edge cases. Less vocal about their thinking in the moment, and less confident when pushed on how the solution would hold up under high transaction volume. Meets the bar, not exceptional at this level.</p>
+      </div>
+      <div class="sc">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2px;">
+          <p class="sc-label">Mission &amp; values fit</p>
+          <span class="sc-score-green">4</span>
+        </div>
+        <p class="sc-source">(Motivations &amp; Mission Alignment)</p>
+        <div class="sc-badges"><span class="badge b-green">Strong hire</span> <span class="badge b-amber">Flagged</span></div>
+        <p class="sc-body">Authentic connection to the company's mission — drew a direct line to their own prior work serving financially vulnerable customers. Builder-first profile; may need support if the role demands heavy executive-level storytelling. Interviewer M. Hall is the hiring manager — prior relationship, evidence required.</p>
+      </div>
+      <div class="sc">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2px;">
+          <p class="sc-label">Use of AI in the role</p>
+          <span class="sc-score-amber">3</span>
+        </div>
+        <p class="sc-source">(AI Fluency — Leveraging AI in Your Day-to-Day)</p>
+        <div class="sc-badges"><span class="badge b-green">Hire</span></div>
+        <p class="sc-body">Uses AI to move faster without letting it make high-stakes calls. Cut a week-long internal process to one day. Keeps human oversight in place for anything involving money or customer data. The right instincts for a regulated business.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-3">
+    <div class="chips">
+      <button class="chip" onclick="askChip(this)">Can we just hire this person?</button>
+      <button class="chip" onclick="askChip(this)">What's the biggest risk if we hire them?</button>
+      <button class="chip" onclick="askChip(this)">What's the biggest risk if we pass?</button>
+      <button class="chip" onclick="askChip(this)">Can I trust the scores from prior colleagues?</button>
+      <button class="chip" onclick="askChip(this)">What should the hiring manager do?</button>
+      <button class="chip" onclick="askChip(this)">What are their biggest strengths?</button>
+      <button class="chip" onclick="askChip(this)">Is this an A-player?</button>
+      <button class="chip" onclick="askChip(this)">How do they fit our mission?</button>
+    </div>
+    <div class="divider"></div>
+    <div class="chat" id="chat"></div>
+    <div class="irow">
+      <textarea id="qi" placeholder="Ask anything about this candidate..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submitQ();}"></textarea>
+      <button onclick="submitQ()">Ask ↗</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    All answers are grounded in the panel data and hiring rubric. No inferences added beyond what the documents support.<br>
+    Scores sourced from Appendix B · Rubric from Appendix C · Scoring framework from Appendix D · Resume from Appendix A
+  </div>
+
+</div>
+
+<script>
+  const checked = [false, false];
+  const STAGES = 5, BASE = 3;
+  function pct(n) { return Math.round(((BASE + n) / STAGES) * 100); }
+
+  function toggleAction(i) {
+    checked[i] = !checked[i];
+    document.getElementById('chk-' + i).classList.toggle('checked', checked[i]);
+    document.getElementById('ci-' + i).style.display = checked[i] ? 'block' : 'none';
+    document.getElementById('ac-' + i).classList.toggle('done', checked[i]);
+    document.getElementById('at-' + i).classList.toggle('crossed', checked[i]);
+    document.getElementById('dl-' + i).style.display = checked[i] ? 'block' : 'none';
+    document.getElementById('dot-' + i).className = 'sdot ' + (checked[i] ? 'done' : 'pending');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const done = checked.filter(Boolean).length;
+    const p = pct(done);
+    document.getElementById('pct-label').textContent = p + '%';
+    const fill = document.getElementById('prog-fill');
+    fill.style.width = p + '%';
+    const badge = document.getElementById('status-badge');
+    const vb = document.getElementById('verdict-box');
+    if (done === 2) {
+      fill.style.background = '#3B6D11';
+      badge.className = 'badge b-green'; badge.textContent = 'Ready to vote';
+      vb.className = 'verdict v-green';
+      vb.innerHTML = '<p class="verdict-title">Ready for your vote</p><p class="verdict-body">Both items resolved by the hiring manager. You can now cast your vote. Review the trade-offs and session scores before deciding.</p>';
+    } else if (done === 1) {
+      fill.style.background = '#EF9F27';
+      badge.className = 'badge b-amber'; badge.textContent = '1 item remaining';
+    } else {
+      fill.style.background = '#EF9F27';
+      badge.className = 'badge b-amber'; badge.textContent = 'Awaiting hiring manager';
+    }
+  }
+
+  const QA = [
+    { keys:['just hire','can we hire','hire this person','hire them now','approve','say yes','move forward','ready to hire'], a:"Not yet. Two items must come back from the hiring manager first. The No Hire came from the most heavily weighted session — our bar does not allow that to be offset by the other votes. Once the hiring manager closes both items, this comes back to you for a decision.", src:"Hiring bar: No Hire on Q&A Architecture & Design requires direct resolution before a committee vote." },
+    { keys:['biggest risk','risk if we hire','downside hire','hire risk','mistake','wrong'], a:"The risk is bringing on someone who performs well when the work is defined, but struggles when they need to walk into an ambiguous, high-stakes situation and own the answer from scratch. At this level, that's not a gap you can coach around — it's the core of the job. The hiring manager's debrief will tell you whether that risk is real.", src:"Hiring bar: Staff-level engineers must lead independently on hard problems without guidance." },
+    { keys:['risk if we pass','pass risk','downside pass','lose','miss','reject'], a:"The risk is passing on someone with deep experience in exactly the financial products space you operate in — payments, lending, subscriptions at scale. That profile is rare and takes months to replace. If the concern from the Q&A Architecture & Design session turns out to be situational, passing would be a costly miss.", src:"Sessions 2–5: Strong evidence across delivery, mission fit, and judgment." },
+    { keys:['trust','flag','flagged','prior colleague','relationship','hiring manager','bias'], a:"Don't dismiss those scores, but don't rely on them without verification. Two of the strongest votes came from people who know this candidate — including the hiring manager. Written evidence of what was actually shown in those sessions must be on the table before those scores count.", src:"Hiring bar: Scores from prior colleagues must be verified against session evidence." },
+    { keys:['hiring manager','what should','do now','action','next step','resolve'], a:"Two things: get a direct debrief from R. Marks on whether the independent problem-solving gap is a real ceiling or an off day. And document the evidence behind the two scores from prior colleagues. Both come back to the committee before a vote happens.", src:"Hiring bar: Both items required before committee vote." },
+    { keys:['strength','strong','best','good at','stand out','excel'], a:"Three things: proven track record delivering complex financial products at scale; leads teams through multi-quarter buildouts with measurable outcomes; uses AI to accelerate execution without creating compliance or accuracy risk. Exactly what this role needs.", src:"Sessions 2, 4, and 5 — Q&A Technical Leadership, Motivations & Mission Alignment, AI Fluency." },
+    { keys:['a-player','a player','exceptional','elite','star','outstanding','great'], a:"Strong across most dimensions — but we can't call it yet. An A-player at this level must be able to walk into the hardest problems and own the answer independently. That's exactly what the Q&A Architecture & Design session tested, and it wasn't cleared. The hiring manager's debrief is the deciding factor.", src:"Hiring bar: Panel average alone cannot be used to reach a conclusion on a split panel." },
+    { keys:['mission','culture','fit','values','align','fintech','customers'], a:"Strong fit. They explicitly connected the company's approach — serving customers who are often taken advantage of in financial services — to their own prior work. That's not a rehearsed answer. One note: they're a builder, not a storyteller. Plan for that if the role requires regular executive-level communication.", src:"Session 4 — Motivations & Mission Alignment, Score 4. Note: interviewer is the hiring manager." }
+  ];
+
+  function match(q) {
+    const l = q.toLowerCase(); let best = null, top = 0;
+    for (const item of QA) { const s = item.keys.filter(k => l.includes(k)).length; if (s > top) { top = s; best = item; } }
+    return top > 0 ? best : null;
+  }
+
+  function addMsg(text, role, src) {
+    const chat = document.getElementById('chat');
+    const d = document.createElement('div');
+    d.className = 'msg ' + (role === 'user' ? 'mu' : 'ma');
+    d.textContent = text;
+    if (src) { const s = document.createElement('div'); s.className = 'msrc'; s.textContent = 'Source: ' + src; d.appendChild(s); }
+    chat.appendChild(d);
+    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function askChip(el) { el.classList.add('used'); handleQ(el.textContent.trim()); }
+  function submitQ() { const inp = document.getElementById('qi'); const q = inp.value.trim(); if (!q) return; inp.value = ''; handleQ(q); }
+  function handleQ(q) {
+    addMsg(q, 'user');
+    setTimeout(() => {
+      const r = match(q);
+      addMsg(r ? r.a : "That question goes beyond what the panel data covers directly. Try asking about the trade-offs, the candidate's strengths, the open concerns, or what the hiring manager needs to do.", 'ai', r ? r.src : 'Panel sessions 1–5.');
+    }, 350);
+  }
+
+  function switchTab(n) {
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === n));
+    document.querySelectorAll('.pane').forEach((p, i) => p.classList.toggle('active', i === n));
+  }
+</script>
+</body>
+</html>
